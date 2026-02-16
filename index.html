@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RecipeJS App</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  background: #f4f6f9;
+}
+
+h1 {
+  text-align: center;
+}
+
+.controls {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+button {
+  margin: 5px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background-color: #3498db;
+  color: white;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+button:hover {
+  background-color: #2980b9;
+}
+
+.recipe-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: white;
+  margin-top: 5px;
+}
+
+.easy { background: #2ecc71; }
+.medium { background: #f39c12; }
+.hard { background: #e74c3c; }
+
+.time {
+  font-size: 14px;
+  color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🍽 Recipe Companion</h1>
+
+<div class="controls">
+  <h3>Filter</h3>
+  <button onclick="setFilter('ALL')">All</button>
+  <button onclick="setFilter('Easy')">Easy</button>
+  <button onclick="setFilter('Medium')">Medium</button>
+  <button onclick="setFilter('Hard')">Hard</button>
+  <button onclick="setFilter('Quick')">Quick (&lt; 30 mins)</button>
+
+  <h3>Sort</h3>
+  <button onclick="setSort('NAME')">Name (A–Z)</button>
+  <button onclick="setSort('TIME')">Time (Fastest)</button>
+</div>
+
+<div id="recipe-container" class="recipe-container"></div>
+
+<script>
+// ================= DATA =================
+const recipes = [
+  { name: "Pasta Alfredo", difficulty: "Easy", time: 25 },
+  { name: "Chicken Biryani", difficulty: "Hard", time: 60 },
+  { name: "Omelette", difficulty: "Easy", time: 10 },
+  { name: "Grilled Sandwich", difficulty: "Medium", time: 20 },
+  { name: "Chocolate Cake", difficulty: "Medium", time: 45 },
+  { name: "Caesar Salad", difficulty: "Easy", time: 15 },
+  { name: "Beef Steak", difficulty: "Hard", time: 50 },
+  { name: "Fried Rice", difficulty: "Medium", time: 30 }
+];
+
+// ============== STATE ===================
+let currentFilter = "ALL";
+let currentSort = null;
+
+// ============== PURE FUNCTIONS ==============
+
+// Filter function (PURE)
+function filterRecipes(data, filterType) {
+  if (filterType === "ALL") return data;
+
+  if (filterType === "Quick") {
+    return data.filter(recipe => recipe.time < 30);
+  }
+
+  return data.filter(recipe => recipe.difficulty === filterType);
+}
+
+// Sort function (PURE)
+function sortRecipes(data, sortType) {
+  if (!sortType) return data;
+
+  const sorted = [...data]; // clone to avoid mutation
+
+  if (sortType === "NAME") {
+    return sorted.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  if (sortType === "TIME") {
+    return sorted.sort((a, b) => a.time - b.time);
+  }
+
+  return data;
+}
+
+// ============== RENDER FUNCTION ==============
+function renderRecipes(data) {
+  const container = document.getElementById("recipe-container");
+
+  if (data.length === 0) {
+    container.innerHTML = "<p>No recipes found.</p>";
+    return;
+  }
+
+  container.innerHTML = data.map(recipe => `
+    <div class="card">
+      <h3>${recipe.name}</h3>
+      <p class="time">⏱ ${recipe.time} mins</p>
+      <span class="badge ${recipe.difficulty.toLowerCase()}">
+        ${recipe.difficulty}
+      </span>
+    </div>
+  `).join("");
+}
+
+// ============== CENTRAL UPDATE FUNCTION ==============
+function updateDisplay() {
+  const filtered = filterRecipes(recipes, currentFilter);
+  const sorted = sortRecipes(filtered, currentSort);
+  renderRecipes(sorted);
+}
+
+// ============== EVENT HANDLERS ==============
+function setFilter(filterType) {
+  currentFilter = filterType;
+  updateDisplay();
+}
+
+function setSort(sortType) {
+  currentSort = sortType;
+  updateDisplay();
+}
+
+// Initial render
+updateDisplay();
+
+</script>
+
+</body>
+</html>
